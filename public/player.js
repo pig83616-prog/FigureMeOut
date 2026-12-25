@@ -1,10 +1,10 @@
 const socket=io(),$=id=>document.getElementById(id);
-let roomCode="",playerId="",me=null,timer,clientId=sessionStorage.getItem("fmo-client-id");
-if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());sessionStorage.setItem("fmo-client-id",clientId)}
-const saved=(()=>{try{return JSON.parse(sessionStorage.getItem("fmo-player")||"null")}catch{return null}})();
+let roomCode="",playerId="",me=null,timer,clientId=localStorage.getItem("fmo-client-id");
+if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("fmo-client-id",clientId)}
+const saved=(()=>{try{return JSON.parse(localStorage.getItem("fmo-player")||"null")}catch{return null}})();
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
-  clearInterval(timer);sessionStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
+  clearInterval(timer);localStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
   hide("gamePanel");hide("joinPanel");show("roomPanel");msg("roomMsg",message);
 }
 function draw(s){
@@ -26,11 +26,11 @@ if(saved){
   roomCode=saved.roomCode;playerId=saved.playerId;
   socket.emit("player:resume",{roomCode,playerId,clientId},r=>{
     if(r.ok){me=r.me;hide("roomPanel");hide("joinPanel");show("gamePanel");draw(r.state)}
-    else{sessionStorage.removeItem("fmo-player");roomCode="";playerId=""}
+    else{localStorage.removeItem("fmo-player");roomCode="";playerId=""}
   });
 }
 $("checkRoom").onclick=()=>{
-  if(sessionStorage.getItem("fmo-player")){msg("roomMsg","您已在房間內，請先離開目前房間。");return}
+  if(localStorage.getItem("fmo-player")){msg("roomMsg","您已在房間內，請先離開目前房間。");return}
   roomCode=$("roomCode").value.trim();
   socket.emit("room:check",{roomCode,clientId},r=>{
     if(!r.ok){msg("roomMsg",r.error);return}
@@ -38,14 +38,14 @@ $("checkRoom").onclick=()=>{
   });
 };
 $("joinBtn").onclick=()=>{
-  if(sessionStorage.getItem("fmo-player")){msg("joinMsg","您已在房間內，請先離開目前房間。");return}
+  if(localStorage.getItem("fmo-player")){msg("joinMsg","您已在房間內，請先離開目前房間。");return}
   const name=$("playerName").value.trim(),playerCode=$("playerCode").value.trim();
   $("joinBtn").disabled=true;
   socket.emit("player:join",{roomCode,name,playerCode,clientId},r=>{
     $("joinBtn").disabled=false;
     if(!r.ok){msg("joinMsg",r.error);return}
     playerId=r.playerId;me={id:playerId};
-    sessionStorage.setItem("fmo-player",JSON.stringify({roomCode,playerId,clientId}));
+    localStorage.setItem("fmo-player",JSON.stringify({roomCode,playerId,clientId}));
     hide("roomPanel");hide("joinPanel");show("gamePanel");draw(r.state);
   });
 };
