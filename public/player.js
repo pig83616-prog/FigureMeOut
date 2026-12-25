@@ -2,7 +2,17 @@ const socket=io(),$=id=>document.getElementById(id);
 let roomCode="",playerId="",me=null,myCode="",timer,clientId=localStorage.getItem("fmo-client-id");
 if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("fmo-client-id",clientId)}
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("fmo-player")||"null")}catch{return null}})();
-const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* iOS Safari: avoid relying on maxlength for short numeric/alphanumeric codes. */
+$("roomCode").addEventListener("input",()=>{
+  const field=$("roomCode"),clean=field.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
+  if(field.value!==clean)field.value=clean;
+});
+$("targetCode").addEventListener("input",()=>{
+  const field=$("targetCode"),clean=field.value.replace(/[^0-9]/g,"").slice(0,4);
+  if(field.value!==clean)field.value=clean;
+});
+\nconst show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
   clearInterval(timer);localStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
   $("playerName").value="";$("roomCode").value="";$("targetCode").value="";$("myPlayerCode").textContent="----";myCode="";
