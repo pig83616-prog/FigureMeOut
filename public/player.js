@@ -1,11 +1,11 @@
 const socket=io(),$=id=>document.getElementById(id);
-let roomCode="",playerId="",me=null,timer,clientId=localStorage.getItem("fmo-client-id");
+let roomCode="",playerId="",me=null,myCode="",timer,clientId=localStorage.getItem("fmo-client-id");
 if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem("fmo-client-id",clientId)}
 const saved=(()=>{try{return JSON.parse(localStorage.getItem("fmo-player")||"null")}catch{return null}})();
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
   clearInterval(timer);localStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
-  $("playerName").value="";$("playerCode").value="";$("roomCode").value="";$("targetCode").value="";
+  $("playerName").value="";$("roomCode").value="";$("targetCode").value="";$("myPlayerCode").textContent="----";myCode="";
   hide("gamePanel");hide("joinPanel");show("roomPanel");msg("roomMsg",message);
 }
 function draw(s){
@@ -26,7 +26,7 @@ function draw(s){
 if(saved){
   roomCode=saved.roomCode;playerId=saved.playerId;
   socket.emit("player:resume",{roomCode,playerId,clientId},r=>{
-    if(r.ok){me=r.me;hide("roomPanel");hide("joinPanel");show("gamePanel");$("activeRoomCode").textContent=roomCode;draw(r.state)}
+    if(r.ok){me=r.me;myCode=r.me.code;hide("roomPanel");hide("joinPanel");show("gamePanel");$("myPlayerCode").textContent=myCode;draw(r.state)}
     else{localStorage.removeItem("fmo-player");roomCode="";playerId=""}
   });
 }
@@ -40,15 +40,15 @@ $("checkRoom").onclick=()=>{
 };
 $("joinBtn").onclick=()=>{
   if(localStorage.getItem("fmo-player")){msg("joinMsg","您已在房間內，請先離開目前房間。");return}
-  const name=$("playerName").value.trim(),playerCode=$("playerCode").value.trim();
+  const name=$("playerName").value.trim();
   $("joinBtn").disabled=true;
-  socket.emit("player:join",{roomCode,name,playerCode,clientId},r=>{
+  socket.emit("player:join",{roomCode,name,clientId},r=>{
     $("joinBtn").disabled=false;
     if(!r.ok){msg("joinMsg",r.error);return}
-    playerId=r.playerId;me={id:playerId};
+    playerId=r.playerId;myCode=r.playerCode;me={id:playerId,code:myCode};
     localStorage.setItem("fmo-player",JSON.stringify({roomCode,playerId,clientId}));
-    $("playerName").value="";$("playerCode").value="";$("roomCode").value="";$("targetCode").value="";
-    $("activeRoomCode").textContent=roomCode;
+    $("playerName").value="";$("roomCode").value="";$("targetCode").value="";
+    $("myPlayerCode").textContent=myCode;
     hide("roomPanel");hide("joinPanel");show("gamePanel");draw(r.state);
   });
 };
