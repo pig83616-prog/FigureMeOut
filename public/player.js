@@ -12,7 +12,8 @@ $("targetCode").addEventListener("input",()=>{
   const field=$("targetCode"),clean=field.value.replace(/[^0-9]/g,"").slice(0,4);
   if(field.value!==clean)field.value=clean;
 });
-\nconst show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
   clearInterval(timer);localStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
   $("playerName").value="";$("roomCode").value="";$("targetCode").value="";$("myPlayerCode").textContent="----";myCode="";
