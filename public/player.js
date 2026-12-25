@@ -8,10 +8,6 @@ $("roomCode").addEventListener("input",()=>{
   const field=$("roomCode"),clean=field.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);
   if(field.value!==clean)field.value=clean;
 });
-$("targetCode").addEventListener("input",()=>{
-  const field=$("targetCode"),clean=field.value.replace(/[^0-9]/g,"").slice(0,4);
-  if(field.value!==clean)field.value=clean;
-});
 
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
@@ -72,7 +68,18 @@ $("leaveBtn").onclick=()=>{
     home("您已離開活動房間，可以加入其他房間。");
   });
 };
-$("attackBtn").onclick=()=>socket.emit("player:attack",{targetCode:$("targetCode").value.trim()},r=>{msg("attackMsg",r.message||r.error);$("targetCode").value=""});
+$("attackBtn").onclick=()=>{
+  const field=$("targetCode");
+  const targetCode=field.value.trim();
+  if(!/^\\d{4}$/.test(targetCode)){
+    msg("attackMsg","請輸入完整四位數字。");
+    return;
+  }
+  socket.emit("player:attack",{targetCode},r=>{
+    msg("attackMsg",r.message||r.error);
+    field.value="";
+  });
+};
 socket.on("room-state",s=>{if(s.roomCode===roomCode&&playerId)draw(s)});
 socket.on("you-died",()=>{show("deadPanel");hide("attackArea");msg("gameStatus","您已陣亡")});
 socket.on("notice",t=>msg("attackMsg",t));
