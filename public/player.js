@@ -71,7 +71,7 @@ $("leaveBtn").onclick=()=>{
 $("attackBtn").onclick=()=>{
   const field=$("targetCode");
   const targetCode=field.value.trim();
-  if(!/^\\d{4}$/.test(targetCode)){
+  if(!/^[0-9]{4}$/.test(targetCode)){
     msg("attackMsg","請輸入完整四位數字。");
     return;
   }
