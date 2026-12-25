@@ -17,6 +17,11 @@ app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.h
 const id = () => crypto.randomBytes(18).toString("hex");
 const validRoom = s => /^[A-Za-z0-9]{4}$/.test(String(s || ""));
 const validCode = s => /^\d{4}$/.test(String(s || ""));
+const generatePlayerCode = room => {
+  let code;
+  do { code = String(crypto.randomInt(0, 10000)).padStart(4, "0"); } while (room.codes.has(code));
+  return code;
+};
 const clean = s => String(s || "").trim().slice(0, 24);
 
 function state(room, host = false) {
@@ -142,18 +147,17 @@ io.on("connection", socket => {
     cb({ok:true});
   });
 
-  socket.on("player:join", ({roomCode,name,playerCode,clientId}, cb = () => {}) => {
+  socket.on("player:join", ({roomCode,name,clientId}, cb = () => {}) => {
     const room = rooms.get(String(roomCode || ""));
     name = clean(name);
-    playerCode = String(playerCode || "");
     clientId = String(clientId || "");
     if (!clientId || clientId.length > 100) return cb({ok:false,error:"玩家工作階段無效，請重新整理頁面。"});
     if (activeClients.has(clientId)) return cb({ok:false,error:"您已在活動房間內，請先離開目前房間。"});
     if (room) finish(room);
     if (!room || room.status !== "lobby") return cb({ok:false,error:"房間不存在或遊戲已開始，無法中途加入。"});
-    if (!name || !validCode(playerCode)) return cb({ok:false,error:"請輸入姓名及四位數字。"});
+    if (!name) return cb({ok:false,error:"請輸入玩家姓名。"});
     if (room.players.size >= room.capacity) return cb({ok:false,error:"房間人數已額滿。"});
-    if (room.codes.has(playerCode)) return cb({ok:false,error:"此數字已被使用。"});
+    const playerCode = generatePlayerCode(room);
     const player = {id:id(),name,code:playerCode,clientId,alive:true,errors:0,locked:false,kills:0,socketId:socket.id};
     room.players.set(player.id,player);
     room.codes.set(playerCode,player.id);
@@ -162,7 +166,7 @@ io.on("connection", socket => {
     socket.data.roomCode=room.code;
     socket.data.playerId=player.id;
     socket.data.clientId=clientId;
-    cb({ok:true,playerId:player.id,state:state(room)});
+    cb({ok:true,playerId:player.id,playerCode:player.code,state:state(room)});
     broadcast(room);
   });
 
@@ -180,7 +184,7 @@ io.on("connection", socket => {
     socket.data.roomCode=room.code;
     socket.data.playerId=p.id;
     socket.data.clientId=clientId;
-    cb({ok:true,state:state(room),me:{id:p.id}});
+    cb({ok:true,state:state(room),me:{id:p.id,code:p.code}});
   });
 
   socket.on("player:leave", (cb = () => {}) => {
