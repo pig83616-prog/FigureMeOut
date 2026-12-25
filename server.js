@@ -16,7 +16,7 @@ app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.h
 
 const id = () => crypto.randomBytes(18).toString("hex");
 const validRoom = s => /^[A-Za-z0-9]{4}$/.test(String(s || ""));
-const validCode = s => /^\\d{4}$/.test(String(s || ""));
+const validCode = s => /^\d{4}$/.test(String(s || ""));
 const clean = s => String(s || "").trim().slice(0, 24);
 
 function state(room, host = false) {
