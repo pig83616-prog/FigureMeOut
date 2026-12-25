@@ -5,6 +5,7 @@ const saved=(()=>{try{return JSON.parse(localStorage.getItem("fmo-player")||"nul
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),msg=(id,t)=>$(id).textContent=t,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function home(message=""){
   clearInterval(timer);localStorage.removeItem("fmo-player");roomCode="";playerId="";me=null;
+  $("playerName").value="";$("playerCode").value="";$("roomCode").value="";$("targetCode").value="";
   hide("gamePanel");hide("joinPanel");show("roomPanel");msg("roomMsg",message);
 }
 function draw(s){
@@ -25,7 +26,7 @@ function draw(s){
 if(saved){
   roomCode=saved.roomCode;playerId=saved.playerId;
   socket.emit("player:resume",{roomCode,playerId,clientId},r=>{
-    if(r.ok){me=r.me;hide("roomPanel");hide("joinPanel");show("gamePanel");draw(r.state)}
+    if(r.ok){me=r.me;hide("roomPanel");hide("joinPanel");show("gamePanel");$("activeRoomCode").textContent=roomCode;draw(r.state)}
     else{localStorage.removeItem("fmo-player");roomCode="";playerId=""}
   });
 }
@@ -46,6 +47,8 @@ $("joinBtn").onclick=()=>{
     if(!r.ok){msg("joinMsg",r.error);return}
     playerId=r.playerId;me={id:playerId};
     localStorage.setItem("fmo-player",JSON.stringify({roomCode,playerId,clientId}));
+    $("playerName").value="";$("playerCode").value="";$("roomCode").value="";$("targetCode").value="";
+    $("activeRoomCode").textContent=roomCode;
     hide("roomPanel");hide("joinPanel");show("gamePanel");draw(r.state);
   });
 };
