@@ -99,6 +99,12 @@ io.on("connection", socket => {
     io.to("host:" + room.code).emit("host:room-ended");
     for (const player of room.players.values()) {
       if (player.clientId) activeClients.delete(player.clientId);
+      const member = io.sockets.sockets.get(player.socketId);
+      if (member) {
+        member.data.roomCode = null;
+        member.data.playerId = null;
+        member.data.clientId = null;
+      }
     }
     rooms.delete(room.code);
     io.in(room.code).socketsLeave(room.code);
@@ -166,6 +172,7 @@ io.on("connection", socket => {
     if (!p || !clientId) return cb({ok:false});
     const active = activeClients.get(clientId);
     if (active && (active.roomCode !== room.code || active.playerId !== p.id)) return cb({ok:false});
+    if (p.clientId && p.clientId !== clientId) activeClients.delete(p.clientId);
     p.clientId = clientId;
     p.socketId = socket.id;
     activeClients.set(clientId,{roomCode:room.code,playerId:p.id});
